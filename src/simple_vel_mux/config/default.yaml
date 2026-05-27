@@ -1,0 +1,22 @@
+subscribers:
+  # Subscribers are ordered by a unique index starting at zero that sets their priority
+  # It is important that the name is "_int" where int is the priority index
+  # ...and that the only two fields are "topic" and "time_out"
+  _0:
+    topic: /joy_controller/cmd_vel
+    time_out: 3
+  _1:
+    topic: /navigation/cmd_vel
+    time_out: 3
+  _2:
+    topic: /other/cmd_vel
+    time_out: 3
+
+publisher:
+  topic: /cmd_vel
+  rate: 30
+  # When true, after all sources time out, publish a single zero Twist and
+  # then stop publishing until a source becomes active again. When false
+  # (default), zero Twists are published continuously at `rate` while no
+  # source is active.
+  stop_publishing_on_timeout: true
