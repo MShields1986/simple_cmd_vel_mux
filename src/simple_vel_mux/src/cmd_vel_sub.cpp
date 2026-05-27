@@ -4,16 +4,21 @@
 CmdVelSub::CmdVelSub(
     unsigned int priority,
     std::string topic,
-    ros::Duration timeout
-    ) : priority_(priority), topic_(topic), timeout_(timeout), last_call_(ros::Time::now()), active_(false)
+    rclcpp::Duration timeout,
+    rclcpp::Time now
+    ) : priority_(priority),
+        topic_(topic),
+        timeout_(timeout),
+        last_call_(now),
+        active_(false)
 {
 }
 
-void CmdVelSub::checkTimeout()
+void CmdVelSub::checkTimeout(const rclcpp::Time& now, const rclcpp::Logger& logger)
 {
-    if (active_ and ros::Time::now() - last_call_ > timeout_)
+    if (active_ and (now - last_call_) > timeout_)
     {
         active_ = false;
-        ROS_INFO_STREAM("simple_cmd_vel_mux : Time out: " << topic_);
+        RCLCPP_INFO_STREAM(logger, "simple_cmd_vel_mux : Time out: " << topic_);
     }
 }

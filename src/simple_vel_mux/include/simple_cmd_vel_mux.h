@@ -1,40 +1,36 @@
 #pragma once
 
-#include <memory>
+#include <cstddef>
 #include <string>
 #include <vector>
 
-#include "ros/ros.h"
-#include "ros/package.h"
-#include "geometry_msgs/Twist.h"
+#include "rclcpp/rclcpp.hpp"
+#include "geometry_msgs/msg/twist.hpp"
 
 #include "cmd_vel_sub.h"
 
 
-class CmdVelMux
+class CmdVelMux : public rclcpp::Node
 {
     public:
-        CmdVelMux(int argc, char **argv);
+        CmdVelMux();
 
-        void    callBack(const geometry_msgs::Twist::ConstPtr& msg, std::size_t index);
-        void    run();
-
+        void    callBack(const geometry_msgs::msg::Twist::ConstSharedPtr msg, std::size_t index);
 
     private:
-        void                               checkPriority();
+        void    checkPriority();
+        void    tick();
 
-        std::unique_ptr<ros::NodeHandle>   nh_;
-        std::string                        ns_;
-        int                                rate_val_;
-        std::vector<std::string>           all_params_;
-        std::vector<std::string>           subscriber_params_;
-        std::vector<CmdVelSub>             cmd_vel_subs_;
-        ros::Publisher                     cmd_vel_pub_;
-        std::string                        cmd_vel_topic_;
-        geometry_msgs::Twist               cmd_vel_;
-        std::string                        curr_sub_topic_;
-        std::string                        prev_sub_topic_;
-        bool                               stop_publishing_on_timeout_;
-        bool                               has_active_sub_;
-        bool                               prev_had_active_sub_;
+        std::vector<CmdVelSub>                                          cmd_vel_subs_;
+        rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr         cmd_vel_pub_;
+        rclcpp::TimerBase::SharedPtr                                    timer_;
+
+        std::string                                                     cmd_vel_topic_;
+        double                                                          rate_val_;
+        geometry_msgs::msg::Twist                                       cmd_vel_;
+        std::string                                                     curr_sub_topic_;
+        std::string                                                     prev_sub_topic_;
+        bool                                                            stop_publishing_on_timeout_;
+        bool                                                            has_active_sub_;
+        bool                                                            prev_had_active_sub_;
 };

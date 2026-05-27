@@ -1,9 +1,8 @@
 #pragma once
 #include <string>
 
-#include "ros/ros.h"
-#include "ros/package.h"
-#include "geometry_msgs/Twist.h"
+#include "rclcpp/rclcpp.hpp"
+#include "geometry_msgs/msg/twist.hpp"
 
 
 class CmdVelSub
@@ -12,16 +11,18 @@ class CmdVelSub
         CmdVelSub(
             unsigned int priority,
             std::string topic,
-            ros::Duration timeout
+            rclcpp::Duration timeout,
+            rclcpp::Time now
             );
 
-        unsigned int           priority_;     // Unique integer from 0, lowest priority, up
-        std::string            topic_;        // The name of the topic
-        ros::Duration          timeout_;      // Timeout in seconds
-        ros::Time              last_call_;    // Time of last subscribed message
-        bool                   active_;       // Whether this subscriber is inside its timeout
-        geometry_msgs::Twist   cmd_vel_;      // Last received message
-        ros::Subscriber        sub_;          // The subscriber object
+        unsigned int                                                priority_;     // Unique integer; lowest wins
+        std::string                                                 topic_;        // The name of the topic
+        rclcpp::Duration                                            timeout_;      // Timeout (duration)
+        rclcpp::Time                                                last_call_;    // Time of last subscribed message
+        bool                                                        active_;       // Whether this subscriber is inside its timeout
+        geometry_msgs::msg::Twist                                   cmd_vel_;      // Last received message
+        rclcpp::Subscription<geometry_msgs::msg::Twist>::SharedPtr  sub_;          // The subscription
 
-        void                   checkTimeout();
+        void                                                        checkTimeout(const rclcpp::Time& now,
+                                                                                 const rclcpp::Logger& logger);
 };
